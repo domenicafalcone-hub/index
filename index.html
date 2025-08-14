@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Cannabicardex Game</title>
+<style>
+  body { margin:0; overflow:hidden; background:#f0f0f0; font-family:sans-serif; }
+  canvas { display:block; margin:0 auto; background:#fff; }
+  #info { position:absolute; top:10px; left:10px; font-size:20px; color:red; }
+</style>
+</head>
+<body>
+<div id="info">Cuori: 3</div>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let hearts = 3;
+const info = document.getElementById('info');
+
+const heartImg = new Image();
+heartImg.src = "cuore.png";
+
+const cannabisImg = new Image();
+cannabisImg.src = "cannabis.png";
+
+const player = { x:180, y:500, width:40, height:40 };
+
+let obstacles = [];
+function addObstacle() {
+    const x = Math.random() * (canvas.width - 40);
+    obstacles.push({ x: x, y: -40, width:40, height:40 });
+}
+
+function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(heartImg, player.x, player.y, player.width, player.height);
+    obstacles.forEach(o => ctx.drawImage(cannabisImg, o.x, o.y, o.width, o.height));
+}
+
+function update() {
+    obstacles.forEach(o => o.y += 4);
+    obstacles.forEach((o,i) => {
+        if(o.y + o.height > player.y && o.y < player.y + player.height &&
+           o.x + o.width > player.x && o.x < player.x + player.width) {
+            obstacles.splice(i,1);
+            hearts--;
+            info.textContent = "Cuori: " + hearts;
+            if(hearts <=0) {
+                alert("Game Over! Il cuore non ce l'ha fatta...");
+                hearts = 3;
+                info.textContent = "Cuori: " + hearts;
+                obstacles = [];
+            }
+        }
+    });
+}
+
+document.addEventListener('keydown', e => {
+    if(e.key === "ArrowLeft") player.x -= 20;
+    if(e.key === "ArrowRight") player.x += 20;
+    if(player.x < 0) player.x = 0;
+    if(player.x > canvas.width - player.width) player.x = canvas.width - player.width;
+});
+
+function gameLoop() {
+    draw();
+    update();
+    requestAnimationFrame(gameLoop);
+}
+
+setInterval(addObstacle, 1000);
+gameLoop();
+</script>
+</body>
+</html>
